@@ -1,0 +1,16 @@
+CIT Voice Clone
+Copyright 2026 nguyenthanhmrt
+
+Phan mem nay duoc phat trien dua tren CIT Voice Studio va VieNeu-TTS:
+
+    VieNeu-TTS
+    Copyright 2024-2026 Pham Nguyen Ngoc Bao
+    https://github.com/pnnbao97/VieNeu-TTS
+
+    CIT Voice Studio
+    Copyright 2026 Cuong IT (https://me.cuongit.net)
+    https://github.com/Cuongyd196/cit-voice-studio
+
+Ca hai duoc phat hanh theo giay phep Apache License 2.0.
+Xem toan van giay phep trong file LICENSE di kem.
+Ten va bieu tuong "CIT Voice Studio" khong nam trong giay phep Apache-2.0 (muc 6).

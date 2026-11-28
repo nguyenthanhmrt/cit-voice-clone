@@ -1,0 +1,16 @@
+services:
+  cit-voice-clone:
+    build: .
+    container_name: cit-voice-clone
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8002}:7860"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "7860"
+      CIT_CLONE_PRECISION: "int8"
+      HF_HOME: "/app/models/hf_cache"
+      CIT_CLONE_DATA_DIR: "/app/data"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data

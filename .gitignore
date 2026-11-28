@@ -1,0 +1,12 @@
+.venv/
+gpu_venv/
+models/
+data/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.log
+.pytest_cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIT Voice Clone — Nhân bản giọng nói</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-card">
+      <div id="loading-spinner" class="spinner"></div>
+      <h2 style="margin: 0 0 8px; font-size: 18px;">CIT Voice Clone</h2>
+      <p id="loading-message" style="margin: 0; color: var(--muted); font-size: 14px;">
+        Đang kết nối máy chủ và nạp mô hình...
+      </p>
+      <button id="loading-retry" class="btn btn-primary hidden" style="margin-top: 16px;" type="button">
+        Thử lại
+      </button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">VC</div>
+        <div>
+          <h1 class="brand-title">CIT Voice Clone</h1>
+          <p class="brand-sub">Giọng nhân bản cố định · Offline 48 kHz</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span id="engine-pill" class="pill">
+          <span class="pill-dot"></span>
+          <span id="engine-label">Đang tải...</span>
+        </span>
+        <span id="voice-count-pill" class="pill pill-neutral">0 giọng sẵn sàng</span>
+        <button id="theme-toggle" class="btn btn-sm" type="button" title="Đổi giao diện Sáng / Tối">
+          Giao diện tối
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn is-active" data-tab="tts" type="button">
+        Đọc văn bản
+      </button>
+      <button class="tab-btn" data-tab="clone" type="button">
+        Nhân bản giọng
+      </button>
+      <button class="tab-btn" data-tab="history" type="button">
+        Lịch sử
+      </button>
+    </nav>
+
+    <!-- TAB 1: NHÂN BẢN GIỌNG -->
+    <section id="tab-clone" class="card hidden">
+      <h2 class="card-title">Tạo giọng nhân bản mới</h2>
+      <p class="card-desc">
+        Thu trực tiếp từ micro hoặc tải file MP3 / WAV / M4A (một người nói rõ, không nhạc nền, tốt nhất 3–8 giây).
+      </p>
+
+      <div class="seg-group">
+        <button id="src-mic-btn" class="seg-btn is-active" type="button">Thu từ Micro</button>
+        <button id="src-file-btn" class="seg-btn" type="button">Tải file âm thanh</button>
+      </div>
+
+      <div id="mic-panel" class="record-box">
+        <div>
+          <div style="font-weight: 600; font-size: 14px;">Ghi âm giọng mẫu</div>
+          <div style="font-size: 12.5px; color: var(--muted);">
+            Đọc tự nhiên một câu dài khoảng 3–8 giây, giữ micro ổn định.
+          </div>
+        </div>
+        <div class="row-actions">
+          <span id="rec-timer" class="rec-timer">00:00</span>
+          <button id="rec-toggle-btn" class="btn btn-primary" type="button">Bắt đầu thu âm</button>
+        </div>
+      </div>
+
+      <div id="file-panel" class="dropzone hidden">
+        <input id="file-input" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/*" class="hidden" />
+        <div style="font-weight: 600; margin-bottom: 4px;">
+          Kéo thả file âm thanh vào đây hoặc bấm để chọn
+        </div>
+        <div id="file-name-label" style="font-size: 12.5px; color: var(--muted);">
+          Hỗ trợ MP3, WAV, M4A, OGG, FLAC
+        </div>
+      </div>
+
+      <div id="ref-editor" class="hidden" style="margin-top: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <strong style="font-size: 13.5px;">Chọn đoạn giọng mẫu (3–15 giây)</strong>
+          <button id="clear-ref-btn" class="btn btn-sm" type="button">Chọn lại mẫu khác</button>
+        </div>
+
+        <div id="trimmer-mount"></div>
+
+        <div class="player-bar" style="margin-top: 10px;">
+          <div class="player-meta">
+            <span>Nghe trước đoạn mẫu đã cắt</span>
+            <span id="ref-dur-label">0.0s</span>
+          </div>
+          <audio id="ref-preview-audio" controls></audio>
+        </div>
+
+        <div class="controls-row" style="grid-template-columns: 1fr auto; align-items: end; margin-top: 14px;">
+          <div class="field" style="margin-bottom: 0;">
+            <label for="clone-voice-name">Tên giọng nhân bản</label>
+            <input id="clone-voice-name" class="input" type="text" maxlength="80" value="Giọng của tôi" placeholder="Ví dụ: Giọng đọc tin tức" />
+          </div>
+          <label class="checkbox-row" style="padding-bottom: 10px;">
+            <input id="clone-denoise" type="checkbox" checked />
+            <span>Khử nhiễu nền (Denoise)</span>
+          </label>
+        </div>
+
+        <div class="row-actions" style="margin-top: 12px;">
+          <button id="clone-save-btn" class="btn btn-primary" type="button">
+            Tạo &amp; Lưu giọng nhân bản
+          </button>
+        </div>
+      </div>
+
+      <div id="clone-error" class="alert alert-error hidden"></div>
+
+      <div id="clone-success-box" class="alert alert-ok hidden" style="margin-top: 16px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+          <strong id="clone-success-title">Đã lưu giọng nhân bản!</strong>
+          <div class="row-actions">
+            <button id="use-cloned-btn" class="btn btn-primary btn-sm" type="button">Dùng giọng này đọc văn bản</button>
+            <button id="discard-cloned-btn" class="btn btn-danger btn-sm" type="button">Bỏ giọng này</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 8px;">
+          <label for="quick-test-text">Nghe thử nhanh giọng vừa tạo</label>
+          <textarea id="quick-test-text" class="textarea" style="min-height: 76px;">Xin chào các bạn! Đây là giọng đọc được nhân bản hoàn toàn trên máy tính.</textarea>
+        </div>
+
+        <div class="row-actions">
+          <button id="quick-test-btn" class="btn btn-sm" type="button">Đọc thử câu này</button>
+        </div>
+
+        <div id="quick-test-player" class="player-bar hidden" style="margin-top: 10px;">
+          <audio id="quick-test-audio" controls></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ĐỌC VĂN BẢN -->
+    <section id="tab-tts">
+      <div class="tts-grid">
+        <aside class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h2 class="card-title" style="margin: 0;">Giọng đã nhân bản</h2>
+            <button id="goto-clone-btn" class="btn btn-sm" type="button">+ Tạo mới</button>
+          </div>
+          <p class="card-desc" style="margin-bottom: 12px;">
+            Chỉ hiển thị các giọng bạn đã tự clone.
+          </p>
+
+          <div id="voice-list" class="voice-list"></div>
+          <div id="voice-empty" class="empty-box hidden">
+            <p style="margin: 0 0 10px;">Chưa có giọng nhân bản nào.</p>
+            <button id="empty-goto-clone-btn" class="btn btn-primary btn-sm" type="button">
+              Đi tới Nhân bản giọng
+            </button>
+          </div>
+        </aside>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <h2 class="card-title" style="margin: 0;">Soạn văn bản</h2>
+            <span id="char-count" style="font-size: 12.5px; color: var(--muted);">0 ký tự</span>
+          </div>
+
+          <div class="chip-bar">
+            <span style="font-size: 12px; color: var(--muted);">Chèn thẻ:</span>
+            <button class="chip" data-tag="[cười]" type="button">[cười]</button>
+            <button class="chip" data-tag="[thở dài]" type="button">[thở dài]</button>
+            <button class="chip" data-tag="[hắng giọng]" type="button">[hắng giọng]</button>
+            <button class="chip" data-tag="[nghỉ 1s]" type="button">[nghỉ 1s]</button>
+            <button class="chip" data-tag="[nghỉ 2s]" type="button">[nghỉ 2s]</button>
+          </div>
+
+          <textarea id="tts-text" class="textarea" placeholder="Nhập văn bản tiếng Việt muốn đọc bằng giọng nhân bản...">Xin chào các bạn! Đây là giọng đọc được tạo ra từ mẫu giọng nhân bản của chính tôi trên CIT Voice Clone.</textarea>
+
+          <div class="controls-row">
+            <div class="control-item">
+              <label for="speed-range">
+                <span>Tốc độ đọc</span>
+                <span id="speed-val">1.00x</span>
+              </label>
+              <input id="speed-range" type="range" min="0.75" max="1.5" step="0.05" value="1.0" />
+            </div>
+
+            <div class="control-item">
+              <label for="temp-range">
+                <span>Biểu cảm (Temperature)</span>
+                <span id="temp-val">0.80</span>
+              </label>
+              <input id="temp-range" type="range" min="0.1" max="1.5" step="0.05" value="0.8" />
+            </div>
+
+            <div class="control-item" style="display: flex; align-items: center;">
+              <label class="checkbox-row" style="margin: 0;">
+                <input id="stable-seed" type="checkbox" />
+                <span>Giữ ổn định (cùng văn bản ra giống nhau)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row-actions">
+            <button id="tts-generate-btn" class="btn btn-primary" type="button">Tạo giọng nói</button>
+            <button id="tts-stop-btn" class="btn btn-danger hidden" type="button">Dừng tạo</button>
+            <span id="tts-status" style="font-size: 13px; color: var(--muted);"></span>
+          </div>
+
+          <div id="tts-error" class="alert alert-error hidden"></div>
+
+          <div id="tts-player-bar" class="player-bar hidden">
+            <div class="player-meta">
+              <strong id="tts-result-voice">Kết quả</strong>
+              <span id="tts-result-meta"></span>
+            </div>
+            <audio id="tts-result-audio" controls></audio>
+            <div class="row-actions">
+              <a id="tts-dl-wav" class="btn btn-sm" download>Tải WAV</a>
+              <a id="tts-dl-mp3" class="btn btn-sm" download>Tải MP3</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LỊCH SỬ -->
+    <section id="tab-history" class="card hidden">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <div>
+          <h2 class="card-title" style="margin: 0;">Lịch sử bản đã tạo</h2>
+          <p id="history-summary" class="card-desc" style="margin: 2px 0 0;">Đang tải...</p>
+        </div>
+        <div class="row-actions">
+          <button id="history-open-folder" class="btn btn-sm" type="button">Mở thư mục lưu</button>
+          <button id="history-clear-all" class="btn btn-danger btn-sm" type="button">Xoá tất cả</button>
+        </div>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="empty-box hidden">
+        Chưa có bản ghi âm nào được tạo.
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

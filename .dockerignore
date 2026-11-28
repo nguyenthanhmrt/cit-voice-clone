@@ -1,0 +1,11 @@
+.git/
+.venv/
+gpu_venv/
+models/
+data/
+__pycache__/
+.pytest_cache/
+tests/
+*.egg-info/
+*.pyc
+*.log

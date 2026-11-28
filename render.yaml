@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cit-voice-clone
+    env: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "7860"
+      - key: CIT_CLONE_PRECISION
+        value: int8
