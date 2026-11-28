@@ -11,6 +11,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
+    NUMBA_CACHE_DIR=/tmp/numba_cache \
     HOST=0.0.0.0 \
     PORT=7860 \
     HF_HOME=/app/models/hf_cache \
@@ -29,6 +31,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen
 
 RUN mkdir -p /app/models/hf_cache /app/data \
+    && chmod -R a+rX /app \
     && chmod -R 777 /app/models /app/data
 
 EXPOSE 7860

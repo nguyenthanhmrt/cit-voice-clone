@@ -1,3 +1,13 @@
+---
+title: CIT Voice Clone
+emoji: 🎙️
+colorFrom: teal
+colorTo: cyan
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # CIT Voice Clone
 
 Phiên bản tách gọn và độc lập hoàn toàn từ **CIT Voice Studio**, **chỉ tập trung vào Nhân bản giọng nói (Voice Cloning)** và đọc văn bản bằng giọng đã nhân bản (`VieNeu-TTS v3 Turbo`, 48 kHz).
